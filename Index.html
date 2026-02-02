@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥶 WINTER GROUP Badminton Tournament</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<!-- Firebase v8 for HTML -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:Segoe UI,sans-serif;
+background:linear-gradient(135deg,#007bff,#ff6b6b,#ffd93d);
+color:#fff;
+overflow-x:hidden;
+}
+.container{max-width:950px;margin:auto;padding:15px;}
+.card{
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(10px);
+border-radius:15px;
+padding:20px;
+margin-bottom:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+.top-banner{
+background:#dc3545;
+padding:10px;
+text-align:center;
+font-weight:bold;
+border-radius:10px;
+margin-bottom:15px;
+}
+.registered-msg{
+background:#28a745;
+padding:12px;
+text-align:center;
+border-radius:10px;
+font-weight:bold;
+display:none;
+margin-bottom:15px;
+}
+.info-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;
+}
+.info-box{
+background:rgba(0,0,0,.3);
+padding:15px;
+border-radius:12px;
+}
+label{margin-top:12px;display:block;font-weight:bold;}
+input,select{
+width:100%;
+padding:10px;
+border-radius:8px;
+border:none;
+margin-top:5px;
+}
+button{
+margin-top:15px;
+width:100%;
+padding:12px;
+background:#28a745;
+border:none;
+border-radius:10px;
+font-size:1.1rem;
+color:#fff;
+cursor:pointer;
+}
+button:disabled{background:gray;}
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+}
+th,td{
+border:1px solid #fff;
+padding:8px;
+text-align:center;
+}
+th{background:rgba(0,0,0,.4);}
+.delete-btn{
+background:#dc3545;
+border:none;
+padding:6px 10px;
+border-radius:6px;
+color:#fff;
+cursor:pointer;
+}
+footer{text-align:center;font-size:.9rem;}
+
+.snowflake{
+position:fixed;
+top:-20px;
+font-size:18px;
+animation:fall linear;
+pointer-events:none;
+}
+@keyframes fall{
+to{transform:translateY(110vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="top-banner">
+🛑 Registration Open Till 12 February
+</div>
+
+<div class="registered-msg" id="registeredMsg">
+✅ You have already registered.
+</div>
+
+<header class="card">
+<h1>🥶 WINTER GROUP Badminton Tournament ❄️</h1>
+<p>
+Register Now for an Icy Good Time!<br>
+<b>Registration Fee: ₹21 per Person</b>
+</p>
+</header>
+
+<section class="card info-grid">
+<div class="info-box"><i class="fa fa-calendar"></i> 22 Feb 2026</div>
+<div class="info-box"><i class="fa fa-clock"></i> 8 PM</div>
+<div class="info-box"><i class="fa fa-location-dot"></i> 9B Chittaranjan Ave, Girish Park, Kolkata</div>
+</section>
+
+<section class="card">
+<h2>📝 Registration Form</h2>
+<form id="regForm">
+
+<label>Full Name</label>
+<input id="fullName" required>
+
+<label>Email</label>
+<input type="email" id="email" required>
+
+<label>Phone Number</label>
+<input id="phone" required>
+
+<label>Number of Players</label>
+<select id="players">
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+</select>
+
+<label>Category</label>
+<select id="category">
+<option>Singles</option>
+<option>Doubles</option>
+<option>Mixed Doubles</option>
+</select>
+
+<h3 id="fee">Total Fee: ₹21</h3>
+
+<button id="submitBtn">Submit Registration</button>
+</form>
+</section>
+
+<a href="#" onclick="toggleAdmin()">🔒 Admin Panel</a>
+
+<section class="card" id="adminPanel" style="display:none">
+<h2>Admin Dashboard</h2>
+<button onclick="exportCSV()">Export CSV</button>
+<table>
+<thead>
+<tr>
+<th>Name</th><th>Email</th><th>Phone</th>
+<th>Players</th><th>Category</th><th>Fee</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="adminTable"></tbody>
+</table>
+</section>
+
+<footer class="card">
+© 2020 🥶 WINTER GROUP. All rights reserved. Stay Cool!<br>
+📧 adarshzz2244@gmail.com<br>
+Credits: adarsh
+</footer>
+
+</div>
+
+<script>
+/* SNOW */
+const colors=["#ff6b6b","#4ecdc4","#ffd93d","#007bff","#28a745"];
+setInterval(()=>{
+const s=document.createElement("div");
+s.className="snowflake";
+s.innerHTML="❄";
+s.style.left=Math.random()*100+"vw";
+s.style.color=colors[Math.floor(Math.random()*colors.length)];
+s.style.animationDuration=(6+Math.random()*6)+"s";
+document.body.appendChild(s);
+setTimeout(()=>s.remove(),12000);
+},1000);
+
+/* FEE */
+players.onchange=()=>fee.innerText="Total Fee: ₹"+(parseInt(players.value)*21);
+
+/* 🔥 FIREBASE CONFIG (v8) */
+var firebaseConfig = {
+  apiKey: "AIzaSyBaKnLk6HotQJTVbUTNENAdJrvkUrj1kDc",
+  authDomain: "wintergroupregister.firebaseapp.com",
+  databaseURL: "https://wintergroupregister-default-rtdb.firebaseio.com",
+  projectId: "wintergroupregister",
+  storageBucket: "wintergroupregister.appspot.com",
+  messagingSenderId: "49732304795",
+  appId: "1:49732304795:web:10c5a68d8e9f4f92cbab3e"
+};
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+
+/* SUBMIT REGISTRATION */
+regForm.onsubmit = async (e)=>{
+e.preventDefault();
+
+if(!/^\d{10}$/.test(phone.value)){
+alert("Enter valid 10 digit phone");
+return;
+}
+
+const data = {
+name: fullName.value,
+email: email.value,
+phone: phone.value,
+players: players.value,
+category: category.value,
+fee: players.value*21,
+time: Date.now()
+};
+
+db.ref("registrations").push(data);
+
+/* CONFETTI */
+const end = Date.now() + 8000;
+(function party(){
+confetti({particleCount:6,angle:60,spread:55,origin:{x:0}});
+confetti({particleCount:6,angle:120,spread:55,origin:{x:1}});
+if(Date.now()<end) requestAnimationFrame(party);
+})();
+
+alert("🎉 Registration Successful!");
+regForm.reset();
+};
+
+/* 🔒 ADMIN PANEL */
+function toggleAdmin(){
+const p=prompt("Enter Admin Password");
+if(p==="winteradmin"){
+adminPanel.style.display="block";
+loadAdmin();
+}
+}
+
+function loadAdmin(){
+adminTable.innerHTML="";
+db.ref("registrations").on("value", snap=>{
+adminTable.innerHTML="";
+snap.forEach(child=>{
+const d=child.val();
+adminTable.innerHTML+=`
+<tr>
+<td>${d.name}</td>
+<td>${d.email}</td>
+<td>${d.phone}</td>
+<td>${d.players}</td>
+<td>${d.category}</td>
+<td>₹${d.fee}</td>
+<td><button onclick="del('${child.key}')">Delete</button></td>
+</tr>`;
+});
+});
+}
+
+function del(id){
+db.ref("registrations/"+id).remove();
+}
+
+/* EXPORT CSV */
+function exportCSV(){
+db.ref("registrations").once("value", snap=>{
+let csv="Name,Email,Phone,Players,Category,Fee\n";
+snap.forEach(c=>{
+let d=c.val();
+csv+=`${d.name},${d.email},${d.phone},${d.players},${d.category},${d.fee}\n`;
+});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+a.download="registrations.csv";
+a.click();
+});
+}
+</script>
+
+</body>
+</html>
